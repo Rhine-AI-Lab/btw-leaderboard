@@ -1194,6 +1194,20 @@ form.tried .choice input:invalid + span b { color: var(--err); }
   #sponsors { margin-top: 72px; }
   :root[data-design="banner"] .sponsor { padding: 28px 22px; border-radius: 14px; }
 }
+.cite { position: relative; border: 1px solid var(--rule-2); border-radius: 14px; background: var(--paper-2); }
+.cite pre { margin: 0; padding: 22px 24px; padding-right: 150px; overflow-x: auto; font: 13.5px/1.6 var(--code); color: var(--ink); white-space: pre; }
+.cite pre { padding-right: 72px; }
+.cite-copy { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--paper); color: var(--ink-2); cursor: pointer; transition: color .15s ease, border-color .15s ease, background-color .15s ease, transform .16s var(--ease-out); }
+.cite-copy:hover { color: var(--ink); border-color: var(--ink-3); }
+.cite-copy:active { transform: scale(.94); }
+.cite-copy:focus-visible { outline: 2px solid var(--band, var(--red)); outline-offset: 2px; }
+.cite-copy svg { grid-area: 1 / 1; width: 18px; height: 18px; transition: opacity .18s ease, transform .22s var(--ease-out); }
+.cite-copy .i-ok { opacity: 0; transform: scale(.6); }
+.cite-copy.done { color: var(--band, var(--red)); border-color: currentColor; }
+.cite-copy.done .i-copy { opacity: 0; transform: scale(.6); }
+.cite-copy.done .i-ok { opacity: 1; transform: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 640px) { .cite pre { padding: 18px 60px 18px 16px; font-size: 12px; } .cite-copy { top: 10px; right: 10px; } }
 /* ---------- Banner: hero links, paper dialog ---------- */
 :root[data-design="banner"] .hero .links { margin-top: 20px; }
 :root[data-design="banner"] .hero .lk { border-color: var(--band-rule); color: var(--band-ink); background: transparent; }
@@ -1333,6 +1347,29 @@ button.lk { font: inherit; }
       </div>
       <div class="slots" id="contrib"></div>
     </section>
+
+  <section id="cite" aria-labelledby="ci-h">
+    <div class="sh">
+      <h2 id="ci-h">Cite</h2>
+      <p>If you use Bench the Weights in your work, please cite the paper.</p>
+    </div>
+    <div class="cite">
+      <pre id="bibtex">@misc{faro2026benchweightsaiagents,
+  title         = {Bench the Weights: Can AI Agents Debug Neural Networks?},
+  author        = {Robin Faro and Antonio Lopardo and Andrea Miele and Aurelien Lucchi and Ilija Bogunovic},
+  year          = {2026},
+  eprint        = {2611.37936},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  url           = {https://arxiv.org/abs/2611.37936}
+}</pre>
+      <button type="button" class="cite-copy" id="cite-copy" aria-label="Copy BibTeX" title="Copy BibTeX">
+        <svg class="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg>
+        <svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+      </button>
+      <span class="sr" id="cite-status" aria-live="polite"></span>
+    </div>
+  </section>
 
   <section id="sponsors" aria-labelledby="sp-h">
     <div class="sponsor">
@@ -1961,6 +1998,16 @@ document.documentElement.classList.add("js");
   document.querySelectorAll("a[data-link]").forEach(function (a) {
     var l = LINKS.filter(function (x) { return x.k === a.dataset.link; })[0];
     if (l && l.href) a.href = l.href; else a.insertAdjacentText("afterend", " (link soon)");
+  });
+
+  var cb = document.getElementById("cite-copy");
+  if (cb) cb.addEventListener("click", function () {
+    var t = document.getElementById("bibtex").textContent;
+    var st = document.getElementById("cite-status");
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () {
+      cb.classList.add("done"); st.textContent = "BibTeX copied";
+      clearTimeout(cb._t); cb._t = setTimeout(function () { cb.classList.remove("done"); st.textContent = ""; }, 1600);
+    }, function () { var r = document.createRange(); r.selectNodeContents(document.getElementById("bibtex")); var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); st.textContent = "Selected, press Cmd+C to copy"; });
   });
 
   /* ---------- Forms ---------- */
